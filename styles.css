@@ -1,0 +1,200 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #11161c;
+  color: #f4f7fb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #1f2c3a, #0d1218 50%);
+}
+
+.app-shell {
+  width: min(1200px, 96vw);
+  margin: 2rem auto 3rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.top-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.top-header p {
+  margin: 0;
+  color: #c5d0dd;
+}
+
+.card {
+  background: rgba(20, 29, 38, 0.8);
+  border: 1px solid #293646;
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.card h2 {
+  margin: 0 0 0.75rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+}
+
+textarea,
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+textarea,
+input,
+select {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #3b4f66;
+  background: #111922;
+  padding: 0.6rem 0.7rem;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+button {
+  border: 1px solid #4a6582;
+  background: #1f3246;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #294461;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.action-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+
+.field-grid {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+
+.muted {
+  color: #b2c0cf;
+  font-size: 0.9rem;
+}
+
+.nft-gallery {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  max-height: 500px;
+  overflow: auto;
+  padding-right: 0.2rem;
+}
+
+.nft-card {
+  border: 1px solid #304357;
+  border-radius: 10px;
+  padding: 0.55rem;
+  display: grid;
+  gap: 0.45rem;
+  background: #121b25;
+}
+
+.nft-card.selected {
+  border-color: #6fa8ff;
+  box-shadow: 0 0 0 1px #6fa8ff inset;
+}
+
+.nft-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #2f4356;
+  background: #0f151d;
+}
+
+.nft-title {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.nft-meta {
+  margin: 0;
+  font-size: 0.77rem;
+  color: #9fb0c2;
+}
+
+.tile-assignments {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid #2f4356;
+  border-radius: 10px;
+  padding: 0.6rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.tile-row {
+  display: grid;
+  grid-template-columns: 90px minmax(130px, 1fr) 150px;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.tile-row span {
+  font-size: 0.88rem;
+  color: #ccdae8;
+}
+
+.preview-wrap {
+  margin-top: 0.8rem;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #2f4356;
+  background: #0f151d;
+  overflow: auto;
+}
+
+#previewCanvas {
+  display: block;
+  width: min(100%, 1200px);
+  height: auto;
+  margin: 0 auto;
+}
+
+@media (max-width: 760px) {
+  .tile-row {
+    grid-template-columns: 1fr;
+  }
+}
