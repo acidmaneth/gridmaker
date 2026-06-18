@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NFT Gridmaker</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="top-header">
+        <h1>NFT Gridmaker</h1>
+        <p>
+          Build a square-tile NFT grid from wallet holdings, then export a single
+          image (up to 14400 x 14400 px).
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>1) Wallets</h2>
+        <label for="walletInput">
+          Paste one or more wallet addresses (one per line, comma-separated, or
+          space-separated):
+        </label>
+        <textarea
+          id="walletInput"
+          rows="4"
+          placeholder="0x1234...abcd&#10;0xabcd...1234"
+        ></textarea>
+        <div class="action-row">
+          <button id="loadWalletsButton" type="button">Load NFTs</button>
+          <span id="walletStatus" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Grid &amp; output settings</h2>
+        <div class="field-grid">
+          <label>
+            Grid width (tiles)
+            <input id="gridWidthInput" type="number" min="1" max="200" value="6" />
+          </label>
+          <label>
+            Grid height (tiles)
+            <input id="gridHeightInput" type="number" min="1" max="200" value="6" />
+          </label>
+          <label>
+            Output width (px)
+            <input id="outputWidthInput" type="number" min="1" max="14400" value="3000" />
+          </label>
+          <label>
+            Output height (px)
+            <input id="outputHeightInput" type="number" min="1" max="14400" value="3000" />
+          </label>
+        </div>
+        <p class="muted">Maximum output resolution: 14400 x 14400 px</p>
+      </section>
+
+      <section class="card">
+        <h2>3) Select NFTs</h2>
+        <p class="muted">
+          Loaded NFTs appear below. Select which ones should be available for
+          grid assignment.
+        </p>
+        <div class="field-grid">
+          <label>
+            Search loaded NFTs
+            <input
+              id="nftSearchInput"
+              type="text"
+              placeholder="Name, collection, token id, or wallet"
+            />
+          </label>
+        </div>
+        <div class="action-row">
+          <button id="selectAllNftsButton" type="button">Select all loaded</button>
+          <button id="clearNftSelectionButton" type="button">Clear selection</button>
+          <span id="nftSummary" class="muted"></span>
+        </div>
+        <div id="nftGallery" class="nft-gallery"></div>
+      </section>
+
+      <section class="card">
+        <h2>4) Tile assignment</h2>
+        <p class="muted">
+          Each tile is square and supports fit mode by width or by height.
+        </p>
+        <div class="action-row">
+          <button id="autofillTilesButton" type="button">Auto-fill tiles</button>
+          <button id="clearTilesButton" type="button">Clear tiles</button>
+          <button id="fitAllWidthButton" type="button">All fit width</button>
+          <button id="fitAllHeightButton" type="button">All fit height</button>
+          <span id="assignmentSummary" class="muted"></span>
+        </div>
+        <div id="tileAssignments" class="tile-assignments"></div>
+      </section>
+
+      <section class="card">
+        <h2>5) Generate image</h2>
+        <div class="action-row render-actions">
+          <button id="renderButton" type="button">Render Grid</button>
+          <button id="downloadButton" type="button" disabled>Download PNG</button>
+          <span id="renderStatus" class="muted"></span>
+        </div>
+        <div class="preview-wrap">
+          <canvas id="previewCanvas" width="1200" height="1200"></canvas>
+        </div>
+      </section>
+    </main>
+    <div class="mobile-dock">
+      <button id="mobileRenderButton" type="button">Render Grid</button>
+      <button id="mobileDownloadButton" type="button" disabled>Download PNG</button>
+    </div>
+
+    <script src="./script.js" type="module"></script>
+  </body>
+</html>
