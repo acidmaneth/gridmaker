@@ -6,8 +6,11 @@ Simple browser-based NFT Gridmaker with:
 - Output resolution controls capped at `14400 x 14400` pixels
 - Multiple-wallet paste/import
 - NFT selection
+- NFT search plus quick selection actions
 - Per-tile fit mode (`Fit by width` or `Fit by height`)
+- Bulk tile actions (auto-fill, clear, fit-all width/height)
 - PNG export
+- Mobile dock with always-visible **Render** and **Download** buttons
 
 ## Run locally
 
@@ -44,3 +47,10 @@ http://localhost:8080
 5. Set each tile's NFT and fit mode.
 6. Click **Render Grid**.
 7. Click **Download PNG**.
+
+### Mobile quick usage tips
+
+1. Use **Search loaded NFTs** to quickly find items.
+2. Use **Select all loaded** then **Auto-fill tiles** for one-tap setup.
+3. Use **All fit width** or **All fit height** before fine-tuning individual tiles.
+4. On phones, use the bottom dock for fast **Render Grid** / **Download PNG** actions.

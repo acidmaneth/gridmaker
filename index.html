@@ -62,6 +62,21 @@
           Loaded NFTs appear below. Select which ones should be available for
           grid assignment.
         </p>
+        <div class="field-grid">
+          <label>
+            Search loaded NFTs
+            <input
+              id="nftSearchInput"
+              type="text"
+              placeholder="Name, collection, token id, or wallet"
+            />
+          </label>
+        </div>
+        <div class="action-row">
+          <button id="selectAllNftsButton" type="button">Select all loaded</button>
+          <button id="clearNftSelectionButton" type="button">Clear selection</button>
+          <span id="nftSummary" class="muted"></span>
+        </div>
         <div id="nftGallery" class="nft-gallery"></div>
       </section>
 
@@ -70,12 +85,19 @@
         <p class="muted">
           Each tile is square and supports fit mode by width or by height.
         </p>
+        <div class="action-row">
+          <button id="autofillTilesButton" type="button">Auto-fill tiles</button>
+          <button id="clearTilesButton" type="button">Clear tiles</button>
+          <button id="fitAllWidthButton" type="button">All fit width</button>
+          <button id="fitAllHeightButton" type="button">All fit height</button>
+          <span id="assignmentSummary" class="muted"></span>
+        </div>
         <div id="tileAssignments" class="tile-assignments"></div>
       </section>
 
       <section class="card">
         <h2>5) Generate image</h2>
-        <div class="action-row">
+        <div class="action-row render-actions">
           <button id="renderButton" type="button">Render Grid</button>
           <button id="downloadButton" type="button" disabled>Download PNG</button>
           <span id="renderStatus" class="muted"></span>
@@ -85,6 +107,10 @@
         </div>
       </section>
     </main>
+    <div class="mobile-dock">
+      <button id="mobileRenderButton" type="button">Render Grid</button>
+      <button id="mobileDownloadButton" type="button" disabled>Download PNG</button>
+    </div>
 
     <script src="./script.js" type="module"></script>
   </body>

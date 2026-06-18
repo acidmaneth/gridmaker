@@ -8,10 +8,21 @@ const gridWidthInput = document.getElementById("gridWidthInput");
 const gridHeightInput = document.getElementById("gridHeightInput");
 const outputWidthInput = document.getElementById("outputWidthInput");
 const outputHeightInput = document.getElementById("outputHeightInput");
+const nftSearchInput = document.getElementById("nftSearchInput");
 const nftGallery = document.getElementById("nftGallery");
+const selectAllNftsButton = document.getElementById("selectAllNftsButton");
+const clearNftSelectionButton = document.getElementById("clearNftSelectionButton");
+const nftSummary = document.getElementById("nftSummary");
 const tileAssignments = document.getElementById("tileAssignments");
+const autofillTilesButton = document.getElementById("autofillTilesButton");
+const clearTilesButton = document.getElementById("clearTilesButton");
+const fitAllWidthButton = document.getElementById("fitAllWidthButton");
+const fitAllHeightButton = document.getElementById("fitAllHeightButton");
+const assignmentSummary = document.getElementById("assignmentSummary");
 const renderButton = document.getElementById("renderButton");
+const mobileRenderButton = document.getElementById("mobileRenderButton");
 const downloadButton = document.getElementById("downloadButton");
+const mobileDownloadButton = document.getElementById("mobileDownloadButton");
 const renderStatus = document.getElementById("renderStatus");
 const previewCanvas = document.getElementById("previewCanvas");
 const previewContext = previewCanvas.getContext("2d");
@@ -21,6 +32,7 @@ const state = {
   selectedNftIds: new Set(),
   assignments: [],
   imageCache: new Map(),
+  galleryQuery: "",
 };
 
 function clamp(value, min, max) {
@@ -123,6 +135,22 @@ function getSelectedNfts() {
   return state.allNfts.filter((nft) => state.selectedNftIds.has(nft.id));
 }
 
+function getFilteredNfts() {
+  const query = state.galleryQuery.trim().toLowerCase();
+  if (!query) {
+    return state.allNfts;
+  }
+
+  return state.allNfts.filter((nft) => {
+    return (
+      nft.name.toLowerCase().includes(query) ||
+      nft.collection.toLowerCase().includes(query) ||
+      nft.tokenId.toLowerCase().includes(query) ||
+      nft.wallet.toLowerCase().includes(query)
+    );
+  });
+}
+
 function ensureAssignmentCount() {
   const { gridWidth, gridHeight } = getGridSettings();
   const requiredCount = gridWidth * gridHeight;
@@ -174,15 +202,21 @@ function reconcileAssignments() {
 
 function renderGallery() {
   nftGallery.innerHTML = "";
+  const galleryItems = getFilteredNfts();
 
   if (state.allNfts.length === 0) {
     nftGallery.innerHTML = `<p class="muted">No NFTs loaded yet.</p>`;
     return;
   }
 
+  if (galleryItems.length === 0) {
+    nftGallery.innerHTML = `<p class="muted">No NFTs match your search.</p>`;
+    return;
+  }
+
   const fragment = document.createDocumentFragment();
 
-  for (const nft of state.allNfts) {
+  for (const nft of galleryItems) {
     const card = document.createElement("article");
     card.className = "nft-card";
     if (state.selectedNftIds.has(nft.id)) {
@@ -228,15 +262,21 @@ function renderAssignments() {
     const row = document.createElement("div");
     row.className = "tile-row";
     row.innerHTML = `
-      <span>Tile ${index + 1}</span>
-      <select class="tile-nft-select" data-assignment-index="${index}">
-        <option value="">-- Empty --</option>
-        ${optionsHtml}
-      </select>
-      <select class="tile-fit-select" data-assignment-index="${index}">
-        <option value="width">Fit by width</option>
-        <option value="height">Fit by height</option>
-      </select>
+      <p class="tile-title">Tile ${index + 1}</p>
+      <label class="tile-field">
+        NFT
+        <select class="tile-nft-select" data-assignment-index="${index}">
+          <option value="">-- Empty --</option>
+          ${optionsHtml}
+        </select>
+      </label>
+      <label class="tile-field">
+        Fit
+        <select class="tile-fit-select" data-assignment-index="${index}">
+          <option value="width">Fit by width</option>
+          <option value="height">Fit by height</option>
+        </select>
+      </label>
     `;
 
     const nftSelect = row.querySelector(".tile-nft-select");
@@ -319,8 +359,29 @@ function uniqueNfts(nfts) {
   return [...byId.values()];
 }
 
+function setRenderButtonsDisabled(isDisabled) {
+  renderButton.disabled = isDisabled;
+  mobileRenderButton.disabled = isDisabled;
+}
+
+function setDownloadButtonsDisabled(isDisabled) {
+  downloadButton.disabled = isDisabled;
+  mobileDownloadButton.disabled = isDisabled;
+}
+
 function updateRenderButtonState() {
-  renderButton.disabled = state.assignments.length === 0;
+  setRenderButtonsDisabled(state.assignments.length === 0);
+}
+
+function updateNftSummary() {
+  const selected = state.selectedNftIds.size;
+  const total = state.allNfts.length;
+  nftSummary.textContent = `${selected} selected / ${total} loaded`;
+}
+
+function updateAssignmentSummary() {
+  const filledCount = state.assignments.filter((assignment) => Boolean(assignment.nftId)).length;
+  assignmentSummary.textContent = `${filledCount} filled / ${state.assignments.length} tiles`;
 }
 
 function setWalletStatus(message) {
@@ -448,6 +509,7 @@ async function renderGridImage() {
 
   downloadButton.disabled = false;
   setRenderStatus(`Rendered ${gridWidth} x ${gridHeight} grid at ${outputWidth} x ${outputHeight}px.`);
+  setDownloadButtonsDisabled(false);
 }
 
 function handleGallerySelection(event) {
@@ -469,7 +531,9 @@ function handleGallerySelection(event) {
   reconcileAssignments();
   renderGallery();
   renderAssignments();
-  downloadButton.disabled = true;
+  updateNftSummary();
+  updateAssignmentSummary();
+  setDownloadButtonsDisabled(true);
 }
 
 function handleAssignmentChange(event) {
@@ -485,12 +549,12 @@ function handleAssignmentChange(event) {
 
   if (target.classList.contains("tile-nft-select")) {
     state.assignments[index].nftId = target.value;
-    return;
-  }
-
-  if (target.classList.contains("tile-fit-select")) {
+  } else if (target.classList.contains("tile-fit-select")) {
     state.assignments[index].fitMode = target.value === "height" ? "height" : "width";
   }
+
+  updateAssignmentSummary();
+  setDownloadButtonsDisabled(true);
 }
 
 async function handleLoadWallets() {
@@ -518,7 +582,9 @@ async function handleLoadWallets() {
     renderGallery();
     renderAssignments();
     updateRenderButtonState();
-    downloadButton.disabled = true;
+    updateNftSummary();
+    updateAssignmentSummary();
+    setDownloadButtonsDisabled(true);
     setWalletStatus(`Loaded ${state.allNfts.length} unique NFTs.`);
   } catch (error) {
     setWalletStatus(error instanceof Error ? error.message : "Could not load NFTs.");
@@ -528,7 +594,7 @@ async function handleLoadWallets() {
 }
 
 async function handleRender() {
-  renderButton.disabled = true;
+  setRenderButtonsDisabled(true);
   setRenderStatus("Rendering...");
 
   try {
@@ -536,7 +602,7 @@ async function handleRender() {
   } catch (error) {
     setRenderStatus(error instanceof Error ? error.message : "Rendering failed.");
   } finally {
-    renderButton.disabled = false;
+    updateRenderButtonState();
   }
 }
 
@@ -556,14 +622,88 @@ function handleGridInputChange() {
   reconcileAssignments();
   renderAssignments();
   updateRenderButtonState();
-  downloadButton.disabled = true;
+  updateAssignmentSummary();
+  setDownloadButtonsDisabled(true);
+}
+
+function handleSelectAllNfts() {
+  state.selectedNftIds = new Set(state.allNfts.map((nft) => nft.id));
+  reconcileAssignments();
+  renderGallery();
+  renderAssignments();
+  updateNftSummary();
+  updateAssignmentSummary();
+  setDownloadButtonsDisabled(true);
+}
+
+function handleClearNftSelection() {
+  state.selectedNftIds = new Set();
+  reconcileAssignments();
+  renderGallery();
+  renderAssignments();
+  updateNftSummary();
+  updateAssignmentSummary();
+  setDownloadButtonsDisabled(true);
+}
+
+function handleNftSearchInput() {
+  state.galleryQuery = nftSearchInput.value || "";
+  renderGallery();
+}
+
+function handleAutoFillTiles() {
+  const selectedNfts = getSelectedNfts();
+  if (selectedNfts.length === 0) {
+    setRenderStatus("Select at least 1 NFT before auto-fill.");
+    return;
+  }
+
+  for (let index = 0; index < state.assignments.length; index += 1) {
+    const nft = selectedNfts[index % selectedNfts.length];
+    state.assignments[index].nftId = nft.id;
+  }
+
+  renderAssignments();
+  updateAssignmentSummary();
+  setRenderStatus("Tiles auto-filled from selected NFTs.");
+  setDownloadButtonsDisabled(true);
+}
+
+function handleClearTiles() {
+  for (const assignment of state.assignments) {
+    assignment.nftId = "";
+  }
+
+  renderAssignments();
+  updateAssignmentSummary();
+  setRenderStatus("Tile assignments cleared.");
+  setDownloadButtonsDisabled(true);
+}
+
+function applyFitModeToAll(fitMode) {
+  for (const assignment of state.assignments) {
+    assignment.fitMode = fitMode;
+  }
+
+  renderAssignments();
+  setRenderStatus(`Set fit mode for all tiles: ${fitMode}.`);
+  setDownloadButtonsDisabled(true);
 }
 
 loadWalletsButton.addEventListener("click", handleLoadWallets);
 renderButton.addEventListener("click", handleRender);
+mobileRenderButton.addEventListener("click", handleRender);
 downloadButton.addEventListener("click", handleDownload);
+mobileDownloadButton.addEventListener("click", handleDownload);
 nftGallery.addEventListener("change", handleGallerySelection);
 tileAssignments.addEventListener("change", handleAssignmentChange);
+selectAllNftsButton.addEventListener("click", handleSelectAllNfts);
+clearNftSelectionButton.addEventListener("click", handleClearNftSelection);
+autofillTilesButton.addEventListener("click", handleAutoFillTiles);
+clearTilesButton.addEventListener("click", handleClearTiles);
+fitAllWidthButton.addEventListener("click", () => applyFitModeToAll("width"));
+fitAllHeightButton.addEventListener("click", () => applyFitModeToAll("height"));
+nftSearchInput.addEventListener("input", handleNftSearchInput);
 
 [gridWidthInput, gridHeightInput, outputWidthInput, outputHeightInput].forEach((input) => {
   input.addEventListener("change", handleGridInputChange);
@@ -573,5 +713,8 @@ reconcileAssignments();
 renderGallery();
 renderAssignments();
 updateRenderButtonState();
+updateNftSummary();
+updateAssignmentSummary();
+setDownloadButtonsDisabled(true);
 setWalletStatus("Ready.");
 setRenderStatus("Ready to render.");
